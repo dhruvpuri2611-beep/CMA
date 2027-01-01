@@ -1,0 +1,29 @@
+/* Nodal: the study timer and the formula drill. */
+"use strict";
+const Timer={t:null,iv:0,
+  load(){try{this.t=JSON.parse(localStorage.getItem("nodal-timer")||"null");}catch(e){}if(this.t&&this.t.day!==today())this.t=null;this.run();},
+  save(){try{localStorage.setItem("nodal-timer",JSON.stringify(this.t));}catch(e){}},
+  start(x){const m=itemMin(x,today());this.t={x,day:today(),left:Math.round(m*60),end:Date.now()+m*6e4,name:itemTitle(x),kind:x[0]};this.save();this.run();},
+  left(){const t=this.t;return t.end?Math.round((t.end-Date.now())/1000):t.left;},
+  toggle(){const t=this.t;if(t.end){t.left=this.left();t.end=0;}else t.end=Date.now()+t.left*1000;this.save();this.run();},
+  stop(){this.t=null;this.save();this.run();},
+  done(){const x=this.t.x;this.stop();if(!itemDone(x,today()))setItem(x,true,"ok");},
+  run(){clearInterval(this.iv);const el=$("timer");if(!el)return;if(!this.t){el.hidden=true;return;}el.hidden=false;
+    el.innerHTML=`<span class="nm">${esc({L:"Learning",P:"Questions",R:"Review",T:"Test"}[this.t.kind])}: ${esc(this.t.name)}</span><b class="num" id="tClock"></b><button type="button" data-tm="toggle">${this.t.end?"Pause":"Go on"}</button><button type="button" data-tm="done">Done</button><button type="button" data-tm="stop" aria-label="Close the timer">✕</button>`;
+    const tick=()=>{const s=this.left(),a=Math.abs(s),c=$("tClock");if(!c)return;c.textContent=(s<0?"+":"")+Math.floor(a/60)+":"+p2(a%60);if(s===0&&this.t.end)UI.toast("Time for this one is up. Tick Done, or carry on.");};tick();if(this.t.end)this.iv=setInterval(tick,1000);}};
+
+const Drill={p:"11",kind:"f",part:"",only:false,q:[],i:0,show:false,ok:0,miss:0,
+  /* the points under a topic that are not formulas, for theory and law */
+  points(t){const P=[];t.p.forEach(x=>{if(x[0]==="f")return;if(x[0]==="t")x[2].forEach(i=>{if(i[0]!=="f")P.push(i[1]);});else if(x[0]==="s")P.push(...x[2]);else if(typeof x[1]==="string")P.push(x[1]);});return P;},
+  cards(){const o=[];PX[this.p].t.forEach(t=>{if(t.wn)return;if(this.part&&t.S.id!==this.part&&t.C.id!==this.part)return;
+      if(this.kind==="t"){const P=this.points(t);if(P.length>1)o.push({id:t.id+"#th",t,list:P,front:t.n});return;}const F=[];t.p.forEach(x=>{if(x[0]==="f")F.push(x[1]);else if(x[0]==="t")x[2].forEach(i=>{if(i[0]==="f")F.push(i[1]);});});
+      F.forEach((f,k)=>{const at=f.indexOf("=");if(at<2||at>f.length-3||/^(To|By) /.test(f))return;o.push({id:t.id+"#"+k,t,f,front:f.slice(0,at).trim()});});});return o;},
+  missed(){return ((DB.docs.misc||{}).d)||{};},
+  deal(){let c=this.cards();if(this.only){const m=this.missed();c=c.filter(x=>m[x.id]);}for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}this.q=c.slice(0,20);this.i=0;this.show=false;this.ok=0;this.miss=0;},
+  mark(knew){const c=this.q[this.i];if(!c)return;const had=this.missed()[c.id];if(knew){this.ok++;if(had)DB.patch("misc",{d:{[c.id]:null}},true);}else{this.miss++;DB.patch("misc",{d:{[c.id]:today()}},true);if(this.q.filter(x=>x.id===c.id).length<2)this.q.push(c);}this.i++;this.show=false;UI.plan();},
+  html(){const P=PX[this.p],c=this.q[this.i],m=Object.keys(this.missed()).filter(k=>k.startsWith(this.p)&&T[k.split("#")[0]]&&T[k.split("#")[0]].P===P).length;
+    const parts=(P.s.length>1?P.s.map(S=>`<option value="${S.id}"${this.part===S.id?" selected":""}>Section ${S.s}: ${esc(S.n)}</option>`).join(""):"")+P.ch.map(x=>`<option value="${x.id}"${this.part===x.id?" selected":""}>${esc(x.n)}</option>`).join("");
+    const card=c?`<div class="card" style="--h:${c.t.P.h}"><p class="sm mu">${this.i+1} of ${this.q.length}. ${esc(c.t.C.n)}</p><h2>${esc(c.t.n)}</h2><p class="fq pc">${c.list?`Say all ${c.list.length} points`:`${esc(c.front)} = ?`}</p>${this.show?`${c.list?`<ol class="pts">${c.list.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:`<p class="fa">${esc(c.f)}</p>`}<div class="cb"><button type="button" class="btn q" data-d="miss">Missed it</button><button type="button" class="btn" data-d="ok">Knew it</button></div>`:`<div class="cb"><button type="button" class="btn" data-d="show">${c.list?"Show the points":"Show the formula"}</button></div>`}</div>`
+      :this.q.length?`<div class="card"><h2>${this.ok} known, ${this.miss} missed</h2><p class="mu">Missed ones are saved. Tick “Only the ones I missed” to go over them again.</p><div class="cb"><button type="button" class="btn" data-d="deal">Another 20</button></div></div>`
+      :`<div class="card"><p class="mu">${this.only?"Nothing missed here yet.":this.cards().length?`Twenty ${this.kind==="t"?"topics":"formulas"} at a time, in mixed order. Say the answer before you look.`:this.kind==="t"?"Nothing to recall in this part. Choose another.":"This part has no formulas. Switch to theory points."}</p>${this.cards().length||this.only?`<div class="cb"><button type="button" class="btn" data-d="deal">Start</button></div>`:""}</div>`;
+    return `<div class="two"><div><h1>Recall drill</h1><p class="lead">Ten minutes on a commute or between meetings.</p><div class="seg" style="margin:14px 0 0 -12px" role="group" aria-label="What to drill">${[["f","Formulas"],["t","Theory points"]].map(([k,n])=>`<button type="button" data-dk="${k}" aria-pressed="${this.kind===k}">${n}</button>`).join("")}</div><div class="g2" style="margin-top:12px"><select id="dP" aria-label="Subject">${bookOrder("I").concat(FINAL()).map(id=>`<option value="${id}"${id===this.p?" selected":""}>${esc(PX[id].n)}</option>`).join("")}</select><select id="dC" aria-label="Chapter"><option value="">All chapters</option>${parts}</select></div>${card}</div><div class="side"><div><label class="rw"><span>Only the ones I missed<small>${pl(m,"card")} saved in this subject</small></span><input type="checkbox" class="sw" id="dO"${this.only?" checked":""}></label></div></div></div>`;}};

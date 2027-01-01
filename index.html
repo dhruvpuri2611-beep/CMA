@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nodal CMA</title>
+<meta name="claude:search" content="CMA Inter and Final syllabus as one mind map with formulas, rules and assumptions; links between books; study path; daily plan with spaced repetition to June 2027.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="The whole CMA syllabus on one canvas, with a daily plan.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nodal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top" id="top">
+  <button class="mark" id="home" type="button" aria-label="Nodal, centre the view"><svg viewBox="0 0 26 20" width="26" height="20" aria-hidden="true"><path d="M5 10 L14 4 M5 10 L14 16 M14 4 L22 10 M14 16 L22 10" stroke="currentColor" stroke-width="1.3" fill="none" opacity=".45"/><circle cx="5" cy="10" r="3" class="m1"/><circle cx="14" cy="4" r="2.6" class="m2"/><circle cx="14" cy="16" r="2.6" class="m3"/><circle cx="22" cy="10" r="3" class="m4"/></svg><span>Nodal</span></button>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Main">
+    <button type="button" role="tab" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h5M9 12c4 0 3-6 7-6h4M9 12c4 0 3 6 7 6h4M9 12h11"/></svg><span>Map</span></button>
+    <button type="button" role="tab" data-tab="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.4 6.8l7-.6M7.2 9.2l3.6 6.6M16.9 8.3l-3.8 7.4"/></svg><span>World</span></button>
+    <button type="button" role="tab" data-tab="path"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/></svg><span>Path</span></button>
+    <button type="button" role="tab" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l1.6 1.6L8.5 4.5M4 13l1.6 1.6 2.9-3.1M4 20l1.6 1.6 2.9-3.1M12 6.5h8M12 13.5h8M12 20.5h8"/></svg><span>Plan</span></button>
+  </nav>
+  <div class="acts"><button type="button" class="ib" id="arr" aria-label="Arrange the screen" aria-pressed="false" title="Arrange the screen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M10 4v16M10 12h10.5"/></svg></button><button type="button" class="ib" id="find" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button type="button" class="ib" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg><i id="syncDot" hidden></i></button></div>
+</header>
+<main id="main">
+  <section id="v-map" class="cv" role="tabpanel" hidden><canvas id="cvMap" tabindex="0" role="application" aria-label="Mind map of the whole syllabus. Arrow keys move, plus and minus zoom, slash searches."></canvas><p class="where" id="where"></p><div class="mapbar" id="mapbar"></div><div class="zoom" id="zoom"></div><div class="pick" id="pick" hidden></div></section>
+  <section id="v-world" role="tabpanel" hidden><div class="wmode seg" id="wMode" role="group" aria-label="View"><button type="button" data-m="tab">Table</button><button type="button" data-m="sub">Wheel</button><button type="button" data-m="sky">Whole world</button></div><div id="wTab" class="pg"></div><div id="wHub" class="pg"></div><div id="wSky" class="cv"><canvas id="cvWorld" tabindex="0" role="application" aria-label="All books as groups of topics, joined by shared ideas. Use the list beside it to choose."></canvas></div></section>
+  <section id="v-path" class="pg" role="tabpanel" hidden></section>
+  <section id="v-plan" class="pg" role="tabpanel" hidden></section>
+</main>
+<aside class="panel" id="panel" aria-label="Details" hidden><div class="ph"><button type="button" class="tb" id="pBack">Back</button><span class="grab" id="grab"></span><button type="button" class="ib" id="pClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pb" id="pBody"></div></aside>
+<div class="timer" id="timer" hidden></div>
+<div class="veil" id="veil" hidden></div>
+<div class="box" id="box" role="dialog" aria-modal="true" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="config.js"></script>
+<script src="syllabus.js"></script>
+<script src="match.js"></script>
+<script src="pages.js"></script>
+<script src="steps.js"></script>
+<script src="core.js"></script>
+<script src="canvas.js"></script>
+<script src="nudges.js"></script>
+<script src="study.js"></script>
+<script src="how.js"></script>
+<script src="links.js"></script>
+<script src="table.js"></script>
+<script src="arrange.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

@@ -1,11 +1,11 @@
 /* Your Firebase project. These values are public by design; the rules in firestore.rules protect the data.
    vapidKey: Firebase console > Project settings > Cloud Messaging > Web Push certificates. You can also paste it in the app's Settings. */
 window.FIREBASE_CONFIG={
-  apiKey:"AIzaSyBmx6SX3Il3QPtrFSgEzJmALn1K6g4N5LE",
-  authDomain:"cat-prep-b999f.firebaseapp.com",
-  projectId:"cat-prep-b999f",
-  storageBucket:"cat-prep-b999f.firebasestorage.app",
-  messagingSenderId:"112906910077",
-  appId:"1:112906910077:web:08606807f4a0e82e057414",
+  apiKey:"AIzaSyCZzmWNHegl2cBVwy79GUNbuOe8zQDl7I0",
+  authDomain:"cma-a4187.firebaseapp.com",
+  projectId:"cma-a4187",
+  storageBucket:"cma-a4187.firebasestorage.app",
+  messagingSenderId:"83464724470",
+  appId:"1:83464724470:web:f6dab9e1c4046e84cbb1d7",
   vapidKey:""
 };
